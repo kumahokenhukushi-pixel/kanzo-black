@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>肝臓ブラック企業診断</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap">
+<style>
+/* VOICE: 役場の保健だより × ちょっと毒のあるユーモア。読みやすく、笑えて、最後はまじめ
+   IDEA: 肝臓の「タイムカード」と「勤務シフト表」。飲み会の夜の勤務実態を打刻する
+   PICTURE: ネクタイ姿の肝臓くん。ブラック度で表情が変わる＋大きな退勤予定時刻
+   COLOUR and TYPE: 肝臓色の深いえんじ地、白い紙、打刻インクの黄色。Dela Gothic One＋Zen Kaku Gothic New
+   LAYOUT: 上に結果（肝臓くん＋退勤時刻）、下に入力。スマホは縦一列 */
+:root{color-scheme:light dark;--liv:light-dark(#7a1626,#3a0b13);--bg:light-dark(#f6f1ee,#160709);--card:light-dark(#fff,#24100f);--ink:light-dark(#2a1014,#f5e9e6);--mute:light-dark(#7d6266,#bba3a5);--line:light-dark(#e6d8d4,#4a2a2c);--y:#ffd23f;--ot:light-dark(#e8752a,#f08a3e);--ok:light-dark(#2f7d4f,#6cc893)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Dela Gothic One","Zen Kaku Gothic New",sans-serif;font-weight:400;line-height:1.1;text-wrap:balance;margin:0}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.wrap{max-width:1100px;margin:0 auto}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+small,.note{font-size:13px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--liv);color:#fff}
+.hero h1{font-size:clamp(30px,6vw,50px)}
+.hero .sub{margin:.4em 0 0;opacity:.9;max-width:36em}
+.res{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(16px,3vw,40px);align-items:center;margin-top:24px}
+.liver{width:100%;max-width:420px;justify-self:center}
+.liver svg{width:100%;height:auto;display:block}
+.card-t{background:#fff;color:#2a1014;border-radius:14px;padding:18px 20px;box-shadow:0 10px 0 rgba(0,0,0,.18)}
+.stamp{display:inline-block;font-family:"Dela Gothic One";font-size:clamp(22px,4vw,30px);padding:4px 14px;border:4px solid currentColor;border-radius:8px;transform:rotate(-4deg);margin-bottom:8px}
+.k{font-size:13px;color:#7d6266;margin:10px 0 0}
+.big{font-size:clamp(40px,8vw,64px);white-space:nowrap}
+.mid{font-family:"Dela Gothic One";font-size:clamp(22px,4vw,28px);white-space:nowrap}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.msg{margin:12px 0 0;font-weight:700}
+@media(max-width:700px){.res{grid-template-columns:1fr}.liver{max-width:260px}}
+</style>
+<header class="band hero">
+ <div class="wrap">
+  <h1>あなたの肝臓、今夜も残業です。</h1>
+  <p class="sub">飲んだお酒と食べたおつまみを入れると、肝臓が「この後何時間働き続けるか」を勤務表にして出します。</p>
+  <div class="res">
+   <div class="liver" aria-hidden="true">
+    <svg viewBox="0 0 240 190">
+     <ellipse cx="120" cy="178" rx="88" ry="8" fill="rgba(0,0,0,.25)"/>
+     <path d="M18 78C8 36 62 12 128 18c52 5 96 14 94 42-2 26-46 40-92 70-34 22-98 26-112-52z" fill="#b8323f"/>
+     <path d="M30 70C28 44 70 28 124 30c30 2 60 6 76 14" fill="none" stroke="#e66a72" stroke-width="7" stroke-linecap="round" opacity=".7"/>
+     <path d="M40 120c30 22 70 12 96-6" fill="none" stroke="#7d1b26" stroke-width="6" stroke-linecap="round" opacity=".5"/>
+     <path d="M98 112h16l-3 10 6 40-11 10-11-10 6-40z" fill="#1f3a6b"/><path d="M96 108h20l-4 8h-12z" fill="#2b4d8a"/>
+     <g id="face"></g>
+     <g id="fx"></g>
+    </svg>
+   </div>
+   <div class="card-t" aria-live="polite">
+    <div class="stamp" id="rank">ホワイト</div>
+    <p class="k">肝臓の退勤予定</p>
+    <div class="big" id="endT">--:--</div>
+    <div class="row2">
+     <div><p class="k">総勤務時間</p><div class="mid" id="totT">0時間</div></div>
+     <div><p class="k">純アルコール量</p><div class="mid" id="gT">0g</div></div>
+    </div>
+    <p class="msg" id="msg"></p>
+   </div>
+  </div>
+ </div>
+</header>
+
+<style>
+.sec h2{font-size:clamp(24px,4vw,32px);margin-bottom:6px}
+.shift{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.bar{position:relative;height:56px;border-radius:10px;background:var(--line);overflow:hidden;margin:10px 0 4px}
+.bar>div{position:absolute;top:0;bottom:0}
+.night{background:repeating-linear-gradient(45deg,rgba(40,20,60,.28) 0 6px,transparent 6px 12px)}
+.seg-a{background:var(--liv);top:10px!important;bottom:10px!important}
+.seg-f{background:var(--ot);top:10px!important;bottom:10px!important}
+.ticks{position:relative;height:20px;font-size:13px;color:var(--mute)}
+.ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin-top:6px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px}
+.contract{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:16px}
+.contract div{border-top:3px solid var(--liv);padding-top:6px}
+.contract b{display:block;font-family:"Dela Gothic One";font-size:22px;font-weight:400;white-space:nowrap}
+.warn{margin-top:16px;padding:14px 16px;border-radius:10px;background:light-dark(#fff4d0,#3a2e08);border-left:6px solid var(--y)}
+.warn strong{display:block}
+</style>
+<section class="band sec">
+ <div class="wrap">
+  <h2>肝臓くんの勤務シフト表</h2>
+  <p class="note">アルコールの分解が最優先。食事の処理は後回しにされ、そのぶん残業になります。</p>
+  <div class="shift">
+   <div class="bar" id="bar"></div>
+   <div class="ticks" id="ticks"></div>
+   <div class="legend"><span><i style="background:var(--liv)"></i>本業：アルコール分解</span><span><i style="background:var(--ot)"></i>残業：後回しにされた食事の処理</span><span><i class="night" style="background-color:var(--line)"></i>深夜（22時〜5時）</span></div>
+   <div class="contract" id="contract"></div>
+   <div class="warn" id="drive"></div>
+  </div>
+ </div>
+</section>
+
+<style>
+.inp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.box h3{margin:0 0 10px;font-size:18px}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+label.l{display:block;font-size:14px;font-weight:700}
+input[type=number],input[type=time],select{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{flex:1;min-height:44px;border:0;background:transparent;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--liv);color:#fff;font-weight:700}
+.items{list-style:none;margin:0;padding:0 4px 0 0;max-height:440px;overflow-y:auto;border-top:1px solid var(--line)}
+.items li[hidden]{display:none}
+.items li.hd{display:block;position:sticky;top:0;z-index:1;padding:6px 8px;background:var(--liv);color:#fff;font-weight:700;font-size:14px;border:0}
+.items li.on{background:light-dark(#fbeef0,#341619)}
+.srch{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0;scrollbar-width:thin}
+.chips button{flex:none;min-height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:14px;white-space:nowrap}
+.chips button[aria-pressed=true]{background:var(--liv);border-color:var(--liv);color:#fff}
+h3 small{font-weight:400}
+.items li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.items .n{font-weight:700}.items .d{display:block;font-size:13px;color:var(--mute)}
+.cnt{display:flex;align-items:center;gap:4px}
+.cnt button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);font-size:22px;line-height:1;cursor:pointer}
+.cnt output{width:2em;text-align:center;font-family:"Dela Gothic One";font-size:20px}
+.cnt button.p{background:var(--liv);color:#fff;border-color:var(--liv)}
+.own{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end;margin-top:12px}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:0;background:var(--liv);color:#fff;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.chk{display:flex;gap:8px;align-items:center;min-height:44px}.chk input{width:22px;height:22px}
+@media(max-width:760px){.inp{grid-template-columns:1fr}}
+</style>
+<section class="band sec" style="padding-top:0">
+ <div class="wrap">
+  <h2>今夜の飲み会を打刻する</h2>
+  <p class="note">数字を変えると、上の結果がすぐ変わります。最初は例として「ビール2杯＋焼酎お湯割り2杯＋唐揚げ」が入っています。</p>
+  <div class="inp">
+   <div>
+    <div class="box">
+     <h3>あなたのこと</h3>
+     <div class="f">
+      <div><label class="l">性別</label><div class="seg" id="sex"><button type="button" data-v="m" aria-pressed="true">男性</button><button type="button" data-v="f" aria-pressed="false">女性</button></div></div>
+      <div><label class="l" for="wt">体重（kg）</label><input id="wt" type="number" inputmode="decimal" min="30" max="150" value="65"></div>
+      <div><label class="l" for="st">飲み始めた時刻</label><input id="st" type="time" value="19:00"></div>
+      <div><label class="l" for="days">今週飲んだ日数（今日を含む）</label><select id="days"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></div>
+     </div>
+     <label class="chk"><input type="checkbox" id="old">65歳以上</label>
+     <label class="chk"><input type="checkbox" id="red">少し飲むとすぐ顔が赤くなる</label>
+    </div>
+    <div class="box" style="margin-top:20px">
+     <h3>おつまみ・食事 <small id="fsel"></small></h3>
+     <input class="srch" id="fq" type="search" placeholder="料理を検索（例：からあげ、ラーメン、馬刺し）" aria-label="料理を検索">
+     <div class="chips" id="fc"></div>
+     <ul class="items" id="foods"></ul>
+     <p class="note empty" id="fno" hidden>見つかりません。近い料理を選んでください。</p>
+    </div>
+   </div>
+   <div class="box">
+    <h3>飲んだお酒 <small id="dsel"></small></h3>
+    <input class="srch" id="dq" type="search" placeholder="お酒を検索（例：焼酎、ハイボール、うめ）" aria-label="お酒を検索">
+    <div class="chips" id="dc"></div>
+    <ul class="items" id="drinks"></ul>
+    <p class="note empty" id="dno" hidden>見つかりません。下の「その他」で量と度数を入れて追加できます。</p>
+    <div class="own">
+     <div><label class="l" for="oml">その他（ml）</label><input id="oml" type="number" inputmode="numeric" min="0" placeholder="例 300"></div>
+     <div><label class="l" for="oab">度数（%）</label><input id="oab" type="number" inputmode="decimal" min="0" max="96" placeholder="例 7"></div>
+     <button type="button" class="btn" id="add">追加</button>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">
+     <button type="button" class="btn ghost" id="reset">全部0にする</button>
+     <button type="button" class="btn" id="copy">結果をコピー（LINE用）</button>
+    </div>
+    <p class="note" id="copied" aria-live="polite"></p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<style>
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:14px}
+.tips div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.tips b{display:block;font-size:17px;margin-bottom:4px;color:light-dark(#7a1626,#ff9aa6)}
+.foot{border-top:1px solid var(--line)}
+.foot li{margin:4px 0}
+.foot a{color:inherit}
+</style>
+<section class="band sec">
+ <div class="wrap">
+  <h2>肝臓くんを「ホワイト企業」で働かせるには</h2>
+  <div class="tips">
+   <div><b>休肝日をつくる</b>週に2日以上はお酒を飲まない日を。肝臓にも定休日が必要です。</div>
+   <div><b>お酒と同じくらい水を</b>チェイサー（合間に飲む水）を挟むと、飲むペースが自然に落ちます。</div>
+   <div><b>おつまみは枝豆・冷奴・刺身</b>揚げ物より低脂肪・高たんぱくのものを。締めのラーメンは大きな残業のもと。</div>
+   <div><b>1日の目安を知る</b>生活習慣病のリスクを高める量は、1日平均で男性40g・女性20g以上です。</div>
+  </div>
+ </div>
+</section>
+
+<footer class="band foot">
+ <div class="wrap note">
+  <p><b>この診断について</b>　アルコールの分解時間は「体重1kgあたり1時間に約0.1g」（女性・65歳以上はその約8割）で計算した目安です。体質・体調・年齢で大きく変わります。食事の処理時間は、アルコール分解中に後回しにされる栄養の処理を「約300kcalで1時間」として簡単に換算したもので、医学的な測定値ではありません。アルコールが抜けた計算になっても、体調が戻るまで運転はしないでください。</p>
+  <ul>
+   <li><a href="https://www.mhlw.go.jp/stf/newpage_38541.html">厚生労働省「健康に配慮した飲酒に関するガイドライン」</a></li>
+   <li><a href="https://kennet.mhlw.go.jp/information/information/alcohol/a-02-002">厚生労働省 e-ヘルスネット「アルコールの吸収と分解」</a></li>
+   <li><a href="https://www.pref.kagoshima.jp/aq03/documents/82408_20200713113422-1.pdf">鹿児島県「アルコールの分解時間の計算方法」</a></li>
+  </ul>
+  <p>球磨村 保健福祉課</p>
+ </div>
+</footer>
+
+<script>
+{
+// [分類, 名前, 説明, 量ml, 度数%, 検索用よみ, 初期数]
+const DR=[
+ ['ビール・発泡酒','生ビール 小グラス','200ml・5%',200,5,'なまびーる ぐらす'],
+ ['ビール・発泡酒','生ビール 中ジョッキ','350ml・5%',350,5,'なまびーる なまちゅう ちゅうじょっき',2],
+ ['ビール・発泡酒','生ビール 大ジョッキ','700ml・5%',700,5,'なまびーる だいじょっき'],
+ ['ビール・発泡酒','缶ビール 350ml','5%',350,5,'かんびーる'],
+ ['ビール・発泡酒','缶ビール 500ml','5%',500,5,'かんびーる ろんぐかん'],
+ ['ビール・発泡酒','瓶ビール 小瓶','334ml・5%',334,5,'びんびーる こびん'],
+ ['ビール・発泡酒','瓶ビール 中瓶','500ml・5%',500,5,'びんびーる ちゅうびん'],
+ ['ビール・発泡酒','瓶ビール 大瓶','633ml・5%',633,5,'びんびーる おおびん'],
+ ['ビール・発泡酒','発泡酒 350ml','5.5%',350,5.5,'はっぽうしゅ'],
+ ['ビール・発泡酒','新ジャンル（第3のビール）350ml','5%',350,5,'しんじゃんる だいさんのびーる'],
+ ['ビール・発泡酒','糖質ゼロビール 350ml','4%',350,4,'とうしつぜろ とうしつおふ'],
+ ['ビール・発泡酒','黒ビール 350ml','5%',350,5,'くろびーる すたうと'],
+ ['ビール・発泡酒','クラフトビール（IPAなど）1杯','350ml・6.5%',350,6.5,'くらふとびーる あいぴーえー じびーる'],
+ ['ビール・発泡酒','シャンディガフ','ビール150ml（5%）',150,5,'しゃんでぃがふ じんじゃー'],
+ ['焼酎・泡盛','焼酎 お湯割り','25度の焼酎60ml',60,25,'しょうちゅう おゆわり くましょうちゅう こめ いも むぎ',2],
+ ['焼酎・泡盛','焼酎 水割り','25度の焼酎60ml',60,25,'しょうちゅう みずわり くましょうちゅう'],
+ ['焼酎・泡盛','焼酎 ロック','25度の焼酎90ml',90,25,'しょうちゅう ろっく くましょうちゅう'],
+ ['焼酎・泡盛','焼酎 ソーダ割り','25度の焼酎60ml',60,25,'しょうちゅう そーだわり たんさん'],
+ ['焼酎・泡盛','焼酎 ストレート','25度・30ml',30,25,'しょうちゅう すとれーと'],
+ ['焼酎・泡盛','焼酎 1合','25度・180ml',180,25,'しょうちゅう いちごう ちょく がら'],
+ ['焼酎・泡盛','焼酎の前割り 1杯','12.5度・120ml',120,12.5,'まえわり しょうちゅう'],
+ ['焼酎・泡盛','焼酎 原酒（高い度数）','40度・30ml',30,40,'げんしゅ しょうちゅう'],
+ ['焼酎・泡盛','ウーロンハイ・緑茶ハイ','25度の焼酎60ml',60,25,'うーろんはい りょくちゃはい おちゃわり'],
+ ['焼酎・泡盛','ホッピー（中1杯）','25度の焼酎60ml',60,25,'ほっぴー'],
+ ['焼酎・泡盛','泡盛 水割り','30度の泡盛45ml',45,30,'あわもり みずわり'],
+ ['焼酎・泡盛','泡盛 ロック','30度・60ml',60,30,'あわもり ろっく'],
+ ['焼酎・泡盛','古酒（クース）ストレート','43度・30ml',30,43,'くーす あわもり'],
+ ['サワー・チューハイ','レモンサワー（居酒屋）','ジョッキ350ml・6%',350,6,'れもんさわー さわー ちゅーはい'],
+ ['サワー・チューハイ','濃いめレモンサワー','ジョッキ350ml・9%',350,9,'こいめ れもんさわー'],
+ ['サワー・チューハイ','生搾りグレープフルーツサワー','350ml・5%',350,5,'ぐれーぷふるーつ なましぼり さわー'],
+ ['サワー・チューハイ','カルピスサワー','350ml・5%',350,5,'かるぴす さわー'],
+ ['サワー・チューハイ','チューハイ缶 350ml','5%',350,5,'ちゅーはい かん'],
+ ['サワー・チューハイ','チューハイ缶 500ml','5%',500,5,'ちゅーはい かん'],
+ ['サワー・チューハイ','ストロング系 350ml','9%',350,9,'すとろんぐ ちゅーはい'],
+ ['サワー・チューハイ','ストロング系 500ml','9%',500,9,'すとろんぐ ちゅーはい'],
+ ['サワー・チューハイ','低アルコール缶 350ml','3%',350,3,'ほろよい ていあるこーる ちゅーはい'],
+ ['日本酒','日本酒 1合（熱燗・冷や）','180ml・15%',180,15,'にほんしゅ さけ いちごう とっくり あつかん ひや'],
+ ['日本酒','日本酒 2合とっくり','360ml・15%',360,15,'にほんしゅ にごう とっくり'],
+ ['日本酒','冷酒 グラス1杯','120ml・15%',120,15,'れいしゅ にほんしゅ ぐらす'],
+ ['日本酒','カップ酒','180ml・15%',180,15,'かっぷざけ わんかっぷ'],
+ ['日本酒','日本酒 300ml瓶','15%',300,15,'にほんしゅ びん'],
+ ['日本酒','日本酒 原酒 1合','180ml・18%',180,18,'げんしゅ にほんしゅ'],
+ ['日本酒','スパークリング日本酒','300ml・5%',300,5,'すぱーくりんぐ にほんしゅ'],
+ ['ウイスキー・ハイボール','ハイボール','ウイスキー30ml（40%）',30,40,'はいぼーる うぃすきー'],
+ ['ウイスキー・ハイボール','濃いめハイボール','ウイスキー60ml（40%）',60,40,'こいめ はいぼーる'],
+ ['ウイスキー・ハイボール','ハイボール缶 350ml','7%',350,7,'はいぼーる かん'],
+ ['ウイスキー・ハイボール','ハイボール缶 500ml','7%',500,7,'はいぼーる かん'],
+ ['ウイスキー・ハイボール','濃いめハイボール缶 350ml','9%',350,9,'こいめ はいぼーる かん'],
+ ['ウイスキー・ハイボール','ウイスキー シングル（ロック・ストレート）','30ml・40%',30,40,'うぃすきー しんぐる ろっく すとれーと'],
+ ['ウイスキー・ハイボール','ウイスキー ダブル','60ml・40%',60,40,'うぃすきー だぶる'],
+ ['ウイスキー・ハイボール','ウイスキー 水割り','ウイスキー30ml（40%）',30,40,'うぃすきー みずわり'],
+ ['ウイスキー・ハイボール','ウイスキー お湯割り','ウイスキー30ml（40%）',30,40,'うぃすきー おゆわり'],
+ ['ワイン','ワイン グラス1杯','120ml・12%',120,12,'わいん あか しろ ろぜ ぐらす'],
+ ['ワイン','ワイン ハーフボトル','375ml・12%',375,12,'わいん はーふぼとる'],
+ ['ワイン','ワイン ボトル1本','750ml・12%',750,12,'わいん ぼとる'],
+ ['ワイン','スパークリングワイン グラス','120ml・11%',120,11,'すぱーくりんぐ しゃんぱん'],
+ ['ワイン','サングリア','150ml・8%',150,8,'さんぐりあ'],
+ ['梅酒・果実酒','梅酒 ロック','90ml・12%',90,12,'うめしゅ ろっく'],
+ ['梅酒・果実酒','梅酒 ソーダ割り','梅酒60ml（12%）',60,12,'うめしゅ そーだわり'],
+ ['梅酒・果実酒','梅酒 水割り・お湯割り','梅酒60ml（12%）',60,12,'うめしゅ みずわり おゆわり'],
+ ['梅酒・果実酒','梅酒ソーダ缶 350ml','5%',350,5,'うめしゅ かん'],
+ ['梅酒・果実酒','果実酒（ゆず・ももなど）ロック','90ml・8%',90,8,'かじつしゅ ゆずしゅ もも あんず'],
+ ['カクテル','カシスオレンジ・カシスソーダ','リキュール45ml（20%）',45,20,'かしすおれんじ かしすそーだ かくてる'],
+ ['カクテル','ファジーネーブル','リキュール45ml（20%）',45,20,'ふぁじーねーぶる ぴーち かくてる'],
+ ['カクテル','カンパリソーダ','カンパリ45ml（25%）',45,25,'かんぱり'],
+ ['カクテル','ジントニック・ジンライム','ジン45ml（40%）',45,40,'じん じんとにっく じんらいむ'],
+ ['カクテル','モスコミュール','ウォッカ45ml（40%）',45,40,'もすこみゅーる うぉっか'],
+ ['カクテル','スクリュードライバー','ウォッカ45ml（40%）',45,40,'すくりゅーどらいばー うぉっか'],
+ ['カクテル','モヒート','ラム45ml（40%）',45,40,'もひーと らむ'],
+ ['カクテル','マティーニ','70ml・32%',70,32,'まてぃーに'],
+ ['ブランデー・スピリッツ','ブランデー シングル','30ml・40%',30,40,'ぶらんでー'],
+ ['ブランデー・スピリッツ','テキーラ ショット','30ml・40%',30,40,'てきーら しょっと'],
+ ['ブランデー・スピリッツ','ウォッカ ショット','30ml・40%',30,40,'うぉっか しょっと'],
+ ['ブランデー・スピリッツ','ハーブリキュール ショット','30ml・35%',30,35,'りきゅーる しょっと いえーがー'],
+ ['中国・韓国のお酒','紹興酒 1杯','100ml・16%',100,16,'しょうこうしゅ'],
+ ['中国・韓国のお酒','マッコリ 1杯','150ml・6%',150,6,'まっこり'],
+ ['中国・韓国のお酒','韓国焼酎 小グラス1杯','50ml・16%',50,16,'そじゅ かんこくしょうちゅう ちゃみする'],
+ ['中国・韓国のお酒','韓国焼酎 1本','360ml・16%',360,16,'そじゅ かんこくしょうちゅう ちゃみする'],
+ ['ノンアル・微アル','ノンアルコールビール','350ml・0%',350,0,'のんある のんあるこーる びーる'],
+ ['ノンアル・微アル','ノンアルコールチューハイ','350ml・0%',350,0,'のんある ちゅーはい'],
+ ['ノンアル・微アル','微アルビール','350ml・0.5%',350,0.5,'びある びあるこーる'],
+ ['ノンアル・微アル','ウーロン茶・ソフトドリンク','0%',350,0,'うーろんちゃ そふとどりんく じゅーす みず ちぇいさー']
+].map(r=>({g:r[0],n:r[1],d:r[2],ml:r[3],a:r[4],y:r[5],c:r[6]||0}));
+// [分類, 名前, 説明, kcal, 検索用よみ, 初期数]
+const FD=[
+ ['さっぱり','枝豆','1皿 約120kcal',120,'えだまめ'],
+ ['さっぱり','冷奴','1皿 約80kcal',80,'ひややっこ とうふ'],
+ ['さっぱり','冷やしトマト','1皿 約40kcal',40,'とまと'],
+ ['さっぱり','もろきゅう','1皿 約50kcal',50,'もろきゅう きゅうり'],
+ ['さっぱり','漬物盛り合わせ','1皿 約40kcal',40,'つけもの'],
+ ['さっぱり','海藻サラダ','1皿 約60kcal',60,'かいそう さらだ'],
+ ['さっぱり','たこわさ','1皿 約60kcal',60,'たこわさ'],
+ ['さっぱり','酢の物','1皿 約40kcal',40,'すのもの'],
+ ['さっぱり','茶碗蒸し','1個 約90kcal',90,'ちゃわんむし'],
+ ['さっぱり','だし巻き卵','1皿 約150kcal',150,'だしまき たまごやき'],
+ ['さっぱり','ポテトサラダ','1皿 約200kcal',200,'ぽてさら ぽてとさらだ'],
+ ['さっぱり','シーザーサラダ','1皿 約200kcal',200,'しーざー さらだ'],
+ ['焼き鳥','もも（塩）','1本 約90kcal',90,'やきとり くし もも しお'],
+ ['焼き鳥','もも（タレ）','1本 約100kcal',100,'やきとり くし もも たれ'],
+ ['焼き鳥','ねぎま','1本 約80kcal',80,'やきとり くし ねぎま'],
+ ['焼き鳥','むね','1本 約60kcal',60,'やきとり くし むね'],
+ ['焼き鳥','ささみ（梅しそ・わさび）','1本 約50kcal',50,'やきとり くし ささみ うめしそ わさび'],
+ ['焼き鳥','皮（塩）','1本 約120kcal',120,'やきとり くし かわ とりかわ しお'],
+ ['焼き鳥','皮（タレ）','1本 約130kcal',130,'やきとり くし かわ とりかわ たれ'],
+ ['焼き鳥','皮ぐるぐる','1本 約150kcal',150,'やきとり くし かわ ぐるぐる はかた'],
+ ['焼き鳥','つくね','1本 約100kcal',100,'やきとり くし つくね'],
+ ['焼き鳥','つくね（卵黄つき）','1本 約140kcal',140,'やきとり くし つくね らんおう つきみ'],
+ ['焼き鳥','ぼんじり','1本 約120kcal',120,'やきとり くし ぼんじり'],
+ ['焼き鳥','せせり','1本 約80kcal',80,'やきとり くし せせり'],
+ ['焼き鳥','ハツ','1本 約50kcal',50,'やきとり くし はつ こころ'],
+ ['焼き鳥','レバー','1本 約50kcal',50,'やきとり くし ればー きも'],
+ ['焼き鳥','砂肝','1本 約40kcal',40,'やきとり くし すなぎも ずり'],
+ ['焼き鳥','なんこつ（焼き）','1本 約50kcal',50,'やきとり くし なんこつ'],
+ ['焼き鳥','手羽先','1本 約100kcal',100,'やきとり くし てばさき'],
+ ['焼き鳥','手羽元','1本 約110kcal',110,'やきとり くし てばもと'],
+ ['焼き鳥','ハラミ（鶏）','1本 約80kcal',80,'やきとり くし はらみ'],
+ ['焼き鳥','豚バラ','1本 約150kcal',150,'やきとり くし ぶたばら'],
+ ['焼き鳥','豚トロ','1本 約130kcal',130,'やきとり くし ぶたとろ'],
+ ['焼き鳥','牛串','1本 約120kcal',120,'やきとり くし ぎゅうくし'],
+ ['焼き鳥','アスパラベーコン','1本 約80kcal',80,'やきとり くし あすぱら べーこん まき'],
+ ['焼き鳥','トマトベーコン','1本 約70kcal',70,'やきとり くし とまと べーこん まき'],
+ ['焼き鳥','うずら卵','1本 約60kcal',60,'やきとり くし うずら たまご'],
+ ['焼き鳥','ぎんなん','1本 約40kcal',40,'やきとり くし ぎんなん'],
+ ['焼き鳥','しいたけ','1本 約15kcal',15,'やきとり くし しいたけ'],
+ ['焼き鳥','ねぎ・ししとう','1本 約15kcal',15,'やきとり くし ねぎ ししとう やさい'],
+ ['魚','刺身盛り合わせ','1皿 約130kcal',130,'さしみ'],
+ ['魚','焼き魚（ほっけ）','1皿 約250kcal',250,'やきざかな ほっけ'],
+ ['魚','しめさば','1皿 約200kcal',200,'しめさば'],
+ ['魚','ししゃも','4本 約160kcal',160,'ししゃも'],
+ ['魚','にぎり寿司','5貫 約250kcal',250,'すし にぎり'],
+ ['魚','イカの一夜干し','1皿 約150kcal',150,'いか いちやぼし'],
+ ['魚','エイヒレ','1皿 約100kcal',100,'えいひれ'],
+ ['魚','天ぷら盛り合わせ','1皿 約400kcal',400,'てんぷら'],
+ ['肉・揚げ物','唐揚げ','5個 約400kcal',400,'からあげ とりから',1],
+ ['肉・揚げ物','軟骨唐揚げ','1皿 約300kcal',300,'なんこつ からあげ'],
+ ['肉・揚げ物','フライドポテト','1皿 約400kcal',400,'ふらいどぽてと ぽてと'],
+ ['肉・揚げ物','フライドチキン','2ピース 約450kcal',450,'ふらいどちきん'],
+ ['肉・揚げ物','串カツ','3本 約350kcal',350,'くしかつ'],
+ ['肉・揚げ物','とんかつ','1枚 約450kcal',450,'とんかつ'],
+ ['肉・揚げ物','揚げ出し豆腐','1皿 約200kcal',200,'あげだし とうふ'],
+ ['肉・揚げ物','餃子','6個 約350kcal',350,'ぎょうざ'],
+ ['肉・揚げ物','もつ煮込み','1皿 約300kcal',300,'もつに もつ にこみ'],
+ ['肉・揚げ物','牛すじ煮込み','1皿 約250kcal',250,'ぎゅうすじ にこみ'],
+ ['肉・揚げ物','ソーセージ盛り合わせ','1皿 約350kcal',350,'そーせーじ ういんなー'],
+ ['肉・揚げ物','焼肉（カルビ）','1人前100g 約400kcal',400,'やきにく かるび'],
+ ['肉・揚げ物','ホルモン焼き','1人前 約300kcal',300,'ほるもん'],
+ ['肉・揚げ物','豚キムチ','1皿 約300kcal',300,'ぶたきむち'],
+ ['肉・揚げ物','ステーキ','150g 約450kcal',450,'すてーき'],
+ ['肉・揚げ物','ピザ','2切れ 約400kcal',400,'ぴざ'],
+ ['ご飯・麺','おにぎり','1個 約200kcal',200,'おにぎり'],
+ ['ご飯・麺','焼きおにぎり','1個 約200kcal',200,'やきおにぎり'],
+ ['ご飯・麺','お茶漬け','1杯 約250kcal',250,'おちゃづけ'],
+ ['ご飯・麺','締めのラーメン','1杯 約500kcal',500,'らーめん しめ'],
+ ['ご飯・麺','焼きそば','1皿 約550kcal',550,'やきそば'],
+ ['ご飯・麺','チャーハン','1皿 約700kcal',700,'ちゃーはん やきめし'],
+ ['ご飯・麺','うどん','1杯 約350kcal',350,'うどん'],
+ ['ご飯・麺','パスタ','1皿 約600kcal',600,'ぱすた すぱげってぃ'],
+ ['スナック・甘い物','ポテトチップス','1袋60g 約330kcal',330,'ぽてとちっぷす ぽてち'],
+ ['スナック・甘い物','柿の種','1袋 約150kcal',150,'かきのたね'],
+ ['スナック・甘い物','ミックスナッツ','30g 約180kcal',180,'なっつ'],
+ ['スナック・甘い物','チーズ盛り合わせ','1皿 約200kcal',200,'ちーず'],
+ ['スナック・甘い物','さきいか','1袋 約100kcal',100,'さきいか'],
+ ['スナック・甘い物','チョコレート','板チョコ半分 約140kcal',140,'ちょこれーと ちょこ'],
+ ['スナック・甘い物','アイスクリーム','1個 約200kcal',200,'あいす'],
+ ['熊本・ご当地','馬刺し','1皿 約110kcal',110,'ばさし うま'],
+ ['熊本・ご当地','からし蓮根','3切れ 約150kcal',150,'からしれんこん れんこん'],
+ ['熊本・ご当地','一文字ぐるぐる','1皿 約60kcal',60,'ひともじぐるぐる ねぎ'],
+ ['熊本・ご当地','鮎の塩焼き','1尾 約100kcal',100,'あゆ しおやき'],
+ ['熊本・ご当地','山うにとうふ','1皿 約100kcal',100,'やまうに とうふ ごかのしょう'],
+ ['熊本・ご当地','高菜めし','1杯 約400kcal',400,'たかなめし たかな'],
+ ['熊本・ご当地','熊本ラーメン','1杯 約550kcal',550,'くまもとらーめん とんこつ'],
+ ['熊本・ご当地','太平燕（タイピーエン）','1杯 約450kcal',450,'たいぴーえん'],
+ ['熊本・ご当地','あか牛ステーキ','150g 約400kcal',400,'あかうし あかぎゅう すてーき']
+].map(r=>({g:r[0],n:r[1],d:r[2],k:r[3],y:r[4],c:r[5]||0}));
+const st={sex:'m'};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s).normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60)).replace(/\s+/g,'');
+const F={d:{q:'',cat:'すべて'},f:{q:'',cat:'すべて'}};
+const EL={d:{arr:()=>DR,ul:'drinks',q:'dq',c:'dc',no:'dno',sel:'dsel'},f:{arr:()=>FD,ul:'foods',q:'fq',c:'fc',no:'fno',sel:'fsel'}};
+function chips(key){const arr=EL[key].arr(),cats=['すべて','選んだもの',...new Set(arr.map(x=>x.g))];$(EL[key].c).innerHTML=cats.map(c=>`<button type="button" data-cat="${esc(c)}" data-ck="${key}" aria-pressed="${c===F[key].cat}">${esc(c)}</button>`).join('')}
+function list(key){
+ const arr=EL[key].arr();
+ $(EL[key].ul).innerHTML=arr.map((x,i)=>(i===0||arr[i-1].g!==x.g?`<li class="hd" data-g="${esc(x.g)}">${esc(x.g)}</li>`:'')+`<li data-i="${i}"><span><span class="n">${esc(x.n)}</span><span class="d">${esc(x.d)}</span></span><span class="cnt"><button type="button" aria-label="${esc(x.n)}を減らす" data-k="${key}" data-i="${i}" data-s="-1">−</button><output>${x.c}</output><button type="button" class="p" aria-label="${esc(x.n)}を増やす" data-k="${key}" data-i="${i}" data-s="1">＋</button></span></li>`).join('');
+ filter(key);
+}
+function filter(key){
+ const arr=EL[key].arr(),q=norm(F[key].q),cat=F[key].cat;let shown=0,sel=0;
+ const vis={};$(EL[key].ul).querySelectorAll('li[data-i]').forEach(li=>{const x=arr[+li.dataset.i];if(x.c)sel++;
+  const okC=cat==='すべて'||(cat==='選んだもの'?x.c>0:x.g===cat);const okQ=!q||norm(x.n+x.d+x.y+x.g).includes(q);
+  li.hidden=!(okC&&okQ);li.classList.toggle('on',x.c>0);if(!li.hidden){shown++;vis[x.g]=1}});
+ $(EL[key].ul).querySelectorAll('li.hd').forEach(h=>h.hidden=!vis[h.dataset.g]);
+ $(EL[key].no).hidden=shown>0;$(EL[key].sel).textContent=sel?`（${sel}種類 選択中）`:'';
+}
+const fmtH=h=>{const m=Math.round(h*60);return m<60?`${m}分`:`${Math.floor(m/60)}時間${m%60?m%60+'分':''}`};
+const fmtT=m=>{const d=Math.floor(m/1440),r=((m%1440)+1440)%1440;return (d===1?'翌':d>=2?'翌々日':'')+String(Math.floor(r/60)).padStart(2,'0')+':'+String(r%60).padStart(2,'0')};
+const FACES={
+ w:'<circle cx="92" cy="62" r="7" fill="#2a1014"/><circle cx="140" cy="62" r="7" fill="#2a1014"/><path d="M100 84q16 14 32 0" fill="none" stroke="#2a1014" stroke-width="5" stroke-linecap="round"/><circle cx="76" cy="80" r="7" fill="#ff9aa6" opacity=".7"/><circle cx="156" cy="80" r="7" fill="#ff9aa6" opacity=".7"/>',
+ g:'<path d="M84 64h16M132 64h16" stroke="#2a1014" stroke-width="5" stroke-linecap="round"/><path d="M102 88q14-6 28 0" fill="none" stroke="#2a1014" stroke-width="5" stroke-linecap="round"/>',
+ b:'<circle cx="92" cy="64" r="6" fill="#2a1014"/><circle cx="140" cy="64" r="6" fill="#2a1014"/><path d="M82 74q10 6 20 0M130 74q10 6 20 0" fill="none" stroke="#4a1a5e" stroke-width="4" opacity=".7"/><path d="M100 92q16-12 32 0" fill="none" stroke="#2a1014" stroke-width="5" stroke-linecap="round"/>',
+ x:'<path d="M84 56l16 14M100 56l-16 14M132 56l16 14M148 56l-16 14" stroke="#2a1014" stroke-width="5" stroke-linecap="round"/><path d="M98 94q6-8 12 0t12 0t12 0" fill="none" stroke="#2a1014" stroke-width="4" stroke-linecap="round"/>'
+};
+const FX={
+ w:'',
+ g:'<path d="M168 40q6 10 0 14q-6-4 0-14z" fill="#8fd3ff"/>',
+ b:'<path d="M168 36q7 12 0 16q-7-4 0-16zM60 44q6 10 0 14q-6-4 0-14z" fill="#8fd3ff"/><path d="M186 22l10-8M196 34l12-2" stroke="#ffd23f" stroke-width="4" stroke-linecap="round"/>',
+ x:'<path d="M168 36q7 12 0 16q-7-4 0-16zM60 44q6 10 0 14q-6-4 0-14zM180 64q6 10 0 14q-6-4 0-14z" fill="#8fd3ff"/><path d="M110 6q10-8 20 0q-10 10-20 0z" fill="#fff" opacity=".85"/><text x="196" y="24" font-size="22" fill="#ffd23f" font-family="Dela Gothic One">!!</text>'
+};
+function nightMin(a,b){let t=0;for(let d=-1;d<5;d++){const s=d*1440+22*60,e=d*1440+29*60;t+=Math.max(0,Math.min(b,e)-Math.max(a,s))}return t}
+let last='';
+function calc(){
+ const wt=Math.max(30,Math.min(150,parseFloat($('wt').value)||65));
+ let rate=wt*0.1;if(st.sex==='f')rate*=0.8;if($('old').checked)rate*=0.8;
+ const g=DR.reduce((s,x)=>s+x.ml*x.a/100*0.8*x.c,0);
+ const kcal=FD.reduce((s,x)=>s+x.k*x.c,0);
+ const ha=g/rate,hf=kcal/300,tot=ha+hf;
+ const [hh,mm]=($('st').value||'19:00').split(':').map(Number);const s0=hh*60+mm;
+ const eA=s0+ha*60,eT=s0+tot*60;
+ const night=nightMin(s0,eT)/60,over=Math.max(0,tot-8),days=+$('days').value;
+ const lim=st.sex==='f'?20:40;
+ let r,cls,col;
+ if(tot<=8){r='ホワイト';cls='w';col='#2f7d4f'}else if(tot<=12){r='グレー';cls='g';col='#8a6d00'}else if(tot<=16){r='ブラック';cls='b';col='#2a1014'}else{r='超ブラック';cls='x';col='#7a1626'}
+ if(g===0&&kcal===0){r='定休日';cls='w';col='#2f7d4f'}
+ $('rank').textContent=r;$('rank').style.color=col;
+ $('face').innerHTML=FACES[cls];$('fx').innerHTML=FX[cls];
+ $('endT').textContent=tot?fmtT(Math.round(eT)):'--:--';
+ $('totT').textContent=fmtH(tot);$('gT').textContent=Math.round(g)+'g';
+ const M={
+  w:g?'定時で帰れそう。この働き方をキープしてください。':'今日は肝臓くんの定休日。ゆっくり休めています。',
+  g:'残業発生。寝ている間もずっと出勤中です。',
+  b:'休憩なしの連続勤務。夜通し働いて、朝もまだ会社にいます。',
+  x:'過労ライン突破。完全にブラック企業です。肝臓くんは労基署に駆け込みたい気分。'};
+ $('msg').textContent=M[cls];
+ // shift bar
+ const span=Math.max(tot,6),W=span*60;
+ let h='';for(let d=-1;d<4;d++){const s=Math.max(d*1440+22*60,s0),e=Math.min(d*1440+29*60,s0+W);if(e>s)h+=`<div class="night" style="left:${(s-s0)/W*100}%;width:${(e-s)/W*100}%"></div>`}
+ if(ha)h+=`<div class="seg-a" style="left:0;width:${ha/span*100}%"></div>`;
+ if(hf)h+=`<div class="seg-f" style="left:${ha/span*100}%;width:${hf/span*100}%"></div>`;
+ $('bar').innerHTML=h;
+ const step=span>18?6:3;let tk='';const first=Math.ceil(s0/(step*60))*step*60;
+ for(let m=first;m<=s0+W;m+=step*60){const p=(m-s0)/W*100;if(p>4&&p<96)tk+=`<span style="left:${p}%">${fmtT(m)}</span>`}
+ $('ticks').innerHTML=`<span style="left:0;transform:none">${fmtT(s0)}</span>`+tk;
+ $('contract').innerHTML=[
+  ['本業（アルコール分解）',fmtH(ha)],['残業（食事の処理）',fmtH(hf)],['うち深夜労働',fmtH(night)],
+  ['法定8時間からの超過',over?fmtH(over):'なし'],['休憩時間','0分'],
+  ['今週の出勤',days>=7?'7日（休日なし）':days+'日']
+ ].map(x=>`<div><small>${x[0]}</small><b>${x[1]}</b></div>`).join('');
+ let w=[];
+ if(g)w.push(`<strong>アルコールが抜けるのは ${fmtT(Math.round(eA))} ごろ（目安）</strong>それまでは車・バイク・自転車の運転は絶対にしないでください。個人差があるので、時間には余裕を。`);
+ if(g>=lim)w.push(`<strong>今夜の純アルコール量 ${Math.round(g)}g</strong>${st.sex==='f'?'女性':'男性'}の「生活習慣病のリスクを高める量」（1日平均${lim}g以上）に届いています。毎日続けば脂肪肝などのリスクが高まります。`);
+ if(g>=60)w.push('<strong>一度に60g以上は「一時多量飲酒」</strong>急性アルコール中毒やけがの危険が高い飲み方です。');
+ if($('red').checked&&g)w.push('<strong>すぐ赤くなる体質の方へ</strong>分解の途中でできる有害物質（アセトアルデヒド）を処理しにくい体質です。少量でも体への負担が大きいので、量を控えめに。');
+ if(days>=6)w.push('<strong>休肝日がほとんどありません</strong>肝臓くんは今週、ほぼ休みなしで出勤しています。週2日は休ませてあげてください。');
+ $('drive').innerHTML=w.length?w.join('<br><br>'):'<strong>お酒を入れると、運転できる時刻の目安がここに出ます。</strong>';
+ $('drive').style.display='block';
+ last=`【肝臓ブラック企業診断】\n今夜の肝臓くんは「${r}」\n純アルコール ${Math.round(g)}g／総勤務 ${fmtH(tot)}\n退勤予定 ${tot?fmtT(Math.round(eT)):'-'}（深夜労働 ${fmtH(night)}）\n肝臓にも休肝日を！`;
+ try{localStorage.setItem('kbk',JSON.stringify({sex:st.sex,wt:$('wt').value,old:$('old').checked,red:$('red').checked}))}catch(e){}
+}
+function render(){chips('d');chips('f');list('d');list('f');calc()}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button[data-k]');
+ if(b){const arr=b.dataset.k==='d'?DR:FD,x=arr[+b.dataset.i];x.c=Math.max(0,Math.min(30,x.c+ +b.dataset.s));b.parentNode.querySelector('output').textContent=x.c;b.closest('li').classList.toggle('on',x.c>0);filter(b.dataset.k);calc();return}
+ const cb=e.target.closest('button[data-cat]');
+ if(cb){const k=cb.dataset.ck;F[k].cat=cb.dataset.cat;cb.parentNode.querySelectorAll('button').forEach(y=>y.setAttribute('aria-pressed',y===cb));filter(k);return}
+ const sx=e.target.closest('#sex button');
+ if(sx){st.sex=sx.dataset.v;document.querySelectorAll('#sex button').forEach(y=>y.setAttribute('aria-pressed',y===sx));calc()}
+});
+$('add').addEventListener('click',()=>{const ml=parseFloat($('oml').value),ab=parseFloat($('oab').value);if(!(ml>0&&ab>0&&ab<=96))return;DR.push({g:'その他',n:'その他のお酒',d:`${ml}ml・${ab}%`,ml,a:ab,y:'そのた',c:1});$('oml').value='';$('oab').value='';render()});
+$('reset').addEventListener('click',()=>{DR.forEach(x=>x.c=0);FD.forEach(x=>x.c=0);render()});
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(last);$('copied').textContent='コピーしました。LINEに貼り付けられます。'}catch(e){$('copied').textContent='コピーできませんでした。'}});
+['dq','fq'].forEach(id=>$(id).addEventListener('input',e=>{const k=id[0];F[k].q=e.target.value;filter(k)}));
+['wt','st','days','old','red'].forEach(id=>$(id).addEventListener('input',calc));
+try{const s=JSON.parse(localStorage.getItem('kbk')||'null');if(s){st.sex=s.sex||'m';$('wt').value=s.wt||65;$('old').checked=!!s.old;$('red').checked=!!s.red;document.querySelectorAll('#sex button').forEach(y=>y.setAttribute('aria-pressed',y.dataset.v===st.sex))}}catch(e){}
+render();
+}
+</script>
+</body>
+</html>
