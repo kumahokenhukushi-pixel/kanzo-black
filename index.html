@@ -108,7 +108,13 @@ small,.note{font-size:13px;color:var(--mute)}
 .inp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
 .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
 .box h3{margin:0 0 10px;font-size:18px}
-.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px;align-items:end}
+.f>div{min-width:0}
+input[type=time]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;text-align:left}
+input[type=time]::-webkit-date-and-time-value{text-align:left}
+.l small{display:block;font-weight:400}
+.mem{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);font-size:13px;color:var(--mute)}
+.mem button{min-height:36px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:13px}
 label.l{display:block;font-size:14px;font-weight:700}
 input[type=number],input[type=time],select{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
 .seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
@@ -146,11 +152,12 @@ h3 small{font-weight:400}
      <div class="f">
       <div><label class="l">性別</label><div class="seg" id="sex"><button type="button" data-v="m" aria-pressed="false">男性</button><button type="button" data-v="f" aria-pressed="false">女性</button></div></div>
       <div><label class="l" for="wt">体重（kg）</label><input id="wt" type="number" inputmode="decimal" min="30" max="150" placeholder="例 65"></div>
-      <div><label class="l" for="st">飲み始めた時刻</label><input id="st" type="time" value="19:00"></div>
-      <div><label class="l" for="days">今週飲んだ日数（今日を含む）</label><select id="days"><option selected>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></div>
+      <div><label class="l" for="st">飲み始めた時刻<small>だいたいでOK</small></label><input id="st" type="time" value="19:00"></div>
+      <div><label class="l" for="days">今週飲んだ日数<small>今日を含む</small></label><select id="days"><option selected>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></div>
      </div>
      <label class="chk"><input type="checkbox" id="old">65歳以上</label>
      <label class="chk"><input type="checkbox" id="red">少し飲むとすぐ顔が赤くなる</label>
+     <div class="mem"><span id="memt">ここに入れた内容は、このスマホに記憶されます。次回開いたときも入った状態で始まります。</span><button type="button" id="forget">記憶を消す</button></div>
     </div>
     <div class="box" style="margin-top:20px">
      <h3>おつまみ・食事 <small id="fsel"></small></h3>
@@ -448,7 +455,7 @@ function calc(){
   $('msg').textContent=need?`まず下で${need==='性別'?'性別と体重':'体重'}を入れてください。`:'飲んだお酒と食べたものを「＋」で選んでください。';
   $('bar').innerHTML='';$('ticks').innerHTML='';$('contract').innerHTML='';
   $('drive').innerHTML='<strong>お酒を入れると、運転できる時刻の目安がここに出ます。</strong>';
-  last='';try{localStorage.setItem('kbk',JSON.stringify({sex:st.sex,wt:$('wt').value,old:$('old').checked,red:$('red').checked}))}catch(e){}
+  last='';saveMe();
   return}
  $('rank').textContent=r;$('rank').style.color=col;
  $('face').innerHTML=FACES[cls];$('fx').innerHTML=FX[cls];
@@ -483,7 +490,7 @@ function calc(){
  $('drive').innerHTML=w.length?w.join('<br><br>'):'<strong>お酒を入れると、運転できる時刻の目安がここに出ます。</strong>';
  $('drive').style.display='block';
  last=`【肝臓ブラック企業診断】\n今夜の肝臓くんは「${r}」\n純アルコール ${Math.round(g)}g／総勤務 ${fmtH(tot)}\n退勤予定 ${tot?fmtT(Math.round(eT)):'-'}（深夜労働 ${fmtH(night)}）\n肝臓にも休肝日を！`;
- try{localStorage.setItem('kbk',JSON.stringify({sex:st.sex,wt:$('wt').value,old:$('old').checked,red:$('red').checked}))}catch(e){}
+ saveMe();
 }
 function render(){chips('d');chips('f');list('d');list('f');calc()}
 document.addEventListener('click',e=>{
@@ -499,7 +506,10 @@ $('reset').addEventListener('click',()=>{DR.forEach(x=>x.c=0);FD.forEach(x=>x.c=
 $('copy').addEventListener('click',async()=>{if(!last){$('copied').textContent='先に入力してください。';return}try{await navigator.clipboard.writeText(last);$('copied').textContent='コピーしました。LINEに貼り付けられます。'}catch(e){$('copied').textContent='コピーできませんでした。'}});
 ['dq','fq'].forEach(id=>$(id).addEventListener('input',e=>{const k=id[0];F[k].q=e.target.value;filter(k)}));
 ['wt','st','days','old','red'].forEach(id=>$(id).addEventListener('input',calc));
-try{const s=JSON.parse(localStorage.getItem('kbk')||'null');if(s){st.sex=s.sex||'';$('wt').value=s.wt||'';$('old').checked=!!s.old;$('red').checked=!!s.red;document.querySelectorAll('#sex button').forEach(y=>y.setAttribute('aria-pressed',y.dataset.v===st.sex))}}catch(e){}
+function wk(){const d=new Date(),m=new Date(d.getFullYear(),d.getMonth(),d.getDate()-((d.getDay()+6)%7));return m.getFullYear()+'-'+(m.getMonth()+1)+'-'+m.getDate()}
+function saveMe(){try{localStorage.setItem('kbk',JSON.stringify({sex:st.sex,wt:$('wt').value,old:$('old').checked,red:$('red').checked,st:$('st').value,days:$('days').value,wk:wk()}))}catch(e){}}
+try{const v=JSON.parse(localStorage.getItem('kbk')||'null');if(v){st.sex=v.sex||'';$('wt').value=v.wt||'';$('old').checked=!!v.old;$('red').checked=!!v.red;if(v.st)$('st').value=v.st;if(v.days&&v.wk===wk())$('days').value=v.days;document.querySelectorAll('#sex button').forEach(y=>y.setAttribute('aria-pressed',y.dataset.v===st.sex));if(v.sex||v.wt)$('memt').textContent='前回の入力を読み込みました。変わっていたら直してください。'}}catch(e){$('memt').textContent='このブラウザでは記憶できません（LINEなどのアプリ内ブラウザでは記憶が消えることがあります）。'}
+$('forget').addEventListener('click',()=>{try{localStorage.removeItem('kbk')}catch(e){}st.sex='';$('wt').value='';$('old').checked=false;$('red').checked=false;$('st').value='19:00';$('days').value='1';document.querySelectorAll('#sex button').forEach(y=>y.setAttribute('aria-pressed','false'));calc();try{localStorage.removeItem('kbk')}catch(e){}$('memt').textContent='記憶を消しました。'})
 render();
 }
 </script>
