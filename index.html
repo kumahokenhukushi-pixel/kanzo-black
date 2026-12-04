@@ -138,16 +138,16 @@ h3 small{font-weight:400}
 <section class="band sec" style="padding-top:0">
  <div class="wrap">
   <h2>今夜の飲み会を打刻する</h2>
-  <p class="note">数字を変えると、上の結果がすぐ変わります。最初は例として「ビール2杯＋焼酎お湯割り2杯＋唐揚げ」が入っています。</p>
+  <p class="note">性別・体重を入れて、飲んだお酒と食べたものを「＋」で選ぶと、上の結果がすぐ変わります。</p>
   <div class="inp">
    <div>
     <div class="box">
      <h3>あなたのこと</h3>
      <div class="f">
-      <div><label class="l">性別</label><div class="seg" id="sex"><button type="button" data-v="m" aria-pressed="true">男性</button><button type="button" data-v="f" aria-pressed="false">女性</button></div></div>
-      <div><label class="l" for="wt">体重（kg）</label><input id="wt" type="number" inputmode="decimal" min="30" max="150" value="65"></div>
+      <div><label class="l">性別</label><div class="seg" id="sex"><button type="button" data-v="m" aria-pressed="false">男性</button><button type="button" data-v="f" aria-pressed="false">女性</button></div></div>
+      <div><label class="l" for="wt">体重（kg）</label><input id="wt" type="number" inputmode="decimal" min="30" max="150" placeholder="例 65"></div>
       <div><label class="l" for="st">飲み始めた時刻</label><input id="st" type="time" value="19:00"></div>
-      <div><label class="l" for="days">今週飲んだ日数（今日を含む）</label><select id="days"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></div>
+      <div><label class="l" for="days">今週飲んだ日数（今日を含む）</label><select id="days"><option selected>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></div>
      </div>
      <label class="chk"><input type="checkbox" id="old">65歳以上</label>
      <label class="chk"><input type="checkbox" id="red">少し飲むとすぐ顔が赤くなる</label>
@@ -218,7 +218,7 @@ h3 small{font-weight:400}
 // [分類, 名前, 説明, 量ml, 度数%, 検索用よみ, 初期数]
 const DR=[
  ['ビール・発泡酒','生ビール 小グラス','200ml・5%',200,5,'なまびーる ぐらす'],
- ['ビール・発泡酒','生ビール 中ジョッキ','350ml・5%',350,5,'なまびーる なまちゅう ちゅうじょっき',2],
+ ['ビール・発泡酒','生ビール 中ジョッキ','350ml・5%',350,5,'なまびーる なまちゅう ちゅうじょっき'],
  ['ビール・発泡酒','生ビール 大ジョッキ','700ml・5%',700,5,'なまびーる だいじょっき'],
  ['ビール・発泡酒','缶ビール 350ml','5%',350,5,'かんびーる'],
  ['ビール・発泡酒','缶ビール 500ml','5%',500,5,'かんびーる ろんぐかん'],
@@ -231,7 +231,7 @@ const DR=[
  ['ビール・発泡酒','黒ビール 350ml','5%',350,5,'くろびーる すたうと'],
  ['ビール・発泡酒','クラフトビール（IPAなど）1杯','350ml・6.5%',350,6.5,'くらふとびーる あいぴーえー じびーる'],
  ['ビール・発泡酒','シャンディガフ','ビール150ml（5%）',150,5,'しゃんでぃがふ じんじゃー'],
- ['焼酎・泡盛','焼酎 お湯割り','25度の焼酎60ml',60,25,'しょうちゅう おゆわり くましょうちゅう こめ いも むぎ',2],
+ ['焼酎・泡盛','焼酎 お湯割り','25度の焼酎60ml',60,25,'しょうちゅう おゆわり くましょうちゅう こめ いも むぎ'],
  ['焼酎・泡盛','焼酎 水割り','25度の焼酎60ml',60,25,'しょうちゅう みずわり くましょうちゅう'],
  ['焼酎・泡盛','焼酎 ロック','25度の焼酎90ml',90,25,'しょうちゅう ろっく くましょうちゅう'],
  ['焼酎・泡盛','焼酎 ソーダ割り','25度の焼酎60ml',60,25,'しょうちゅう そーだわり たんさん'],
@@ -350,7 +350,7 @@ const FD=[
  ['魚','イカの一夜干し','1皿 約150kcal',150,'いか いちやぼし'],
  ['魚','エイヒレ','1皿 約100kcal',100,'えいひれ'],
  ['魚','天ぷら盛り合わせ','1皿 約400kcal',400,'てんぷら'],
- ['肉・揚げ物','唐揚げ','5個 約400kcal',400,'からあげ とりから',1],
+ ['肉・揚げ物','唐揚げ','5個 約400kcal',400,'からあげ とりから'],
  ['肉・揚げ物','軟骨唐揚げ','1皿 約300kcal',300,'なんこつ からあげ'],
  ['肉・揚げ物','フライドポテト','1皿 約400kcal',400,'ふらいどぽてと ぽてと'],
  ['肉・揚げ物','フライドチキン','2ピース 約450kcal',450,'ふらいどちきん'],
@@ -391,7 +391,7 @@ const FD=[
  ['熊本・ご当地','太平燕（タイピーエン）','1杯 約450kcal',450,'たいぴーえん'],
  ['熊本・ご当地','あか牛ステーキ','150g 約400kcal',400,'あかうし あかぎゅう すてーき']
 ].map(r=>({g:r[0],n:r[1],d:r[2],k:r[3],y:r[4],c:r[5]||0}));
-const st={sex:'m'};
+const st={sex:''};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s).normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60)).replace(/\s+/g,'');
@@ -428,7 +428,8 @@ const FX={
 function nightMin(a,b){let t=0;for(let d=-1;d<5;d++){const s=d*1440+22*60,e=d*1440+29*60;t+=Math.max(0,Math.min(b,e)-Math.max(a,s))}return t}
 let last='';
 function calc(){
- const wt=Math.max(30,Math.min(150,parseFloat($('wt').value)||65));
+ const wv=parseFloat($('wt').value),ready=!!st.sex&&wv>=30&&wv<=150;
+ const wt=ready?wv:65;
  let rate=wt*0.1;if(st.sex==='f')rate*=0.8;if($('old').checked)rate*=0.8;
  const g=DR.reduce((s,x)=>s+x.ml*x.a/100*0.8*x.c,0);
  const kcal=FD.reduce((s,x)=>s+x.k*x.c,0);
@@ -440,6 +441,15 @@ function calc(){
  let r,cls,col;
  if(tot<=8){r='ホワイト';cls='w';col='#2f7d4f'}else if(tot<=12){r='グレー';cls='g';col='#8a6d00'}else if(tot<=16){r='ブラック';cls='b';col='#2a1014'}else{r='超ブラック';cls='x';col='#7a1626'}
  if(g===0&&kcal===0){r='定休日';cls='w';col='#2f7d4f'}
+ if(!ready||(g===0&&kcal===0)){
+  const need=!st.sex?'性別':!(wv>=30&&wv<=150)?'体重':'';
+  $('rank').textContent=need?'入力待ち':r;$('rank').style.color=need?'#7d6266':col;
+  $('face').innerHTML=FACES.w;$('fx').innerHTML='';$('endT').textContent='--:--';$('totT').textContent='0時間';$('gT').textContent=ready?'0g':'-';
+  $('msg').textContent=need?`まず下で${need==='性別'?'性別と体重':'体重'}を入れてください。`:'飲んだお酒と食べたものを「＋」で選んでください。';
+  $('bar').innerHTML='';$('ticks').innerHTML='';$('contract').innerHTML='';
+  $('drive').innerHTML='<strong>お酒を入れると、運転できる時刻の目安がここに出ます。</strong>';
+  last='';try{localStorage.setItem('kbk',JSON.stringify({sex:st.sex,wt:$('wt').value,old:$('old').checked,red:$('red').checked}))}catch(e){}
+  return}
  $('rank').textContent=r;$('rank').style.color=col;
  $('face').innerHTML=FACES[cls];$('fx').innerHTML=FX[cls];
  $('endT').textContent=tot?fmtT(Math.round(eT)):'--:--';
@@ -486,10 +496,10 @@ document.addEventListener('click',e=>{
 });
 $('add').addEventListener('click',()=>{const ml=parseFloat($('oml').value),ab=parseFloat($('oab').value);if(!(ml>0&&ab>0&&ab<=96))return;DR.push({g:'その他',n:'その他のお酒',d:`${ml}ml・${ab}%`,ml,a:ab,y:'そのた',c:1});$('oml').value='';$('oab').value='';render()});
 $('reset').addEventListener('click',()=>{DR.forEach(x=>x.c=0);FD.forEach(x=>x.c=0);render()});
-$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(last);$('copied').textContent='コピーしました。LINEに貼り付けられます。'}catch(e){$('copied').textContent='コピーできませんでした。'}});
+$('copy').addEventListener('click',async()=>{if(!last){$('copied').textContent='先に入力してください。';return}try{await navigator.clipboard.writeText(last);$('copied').textContent='コピーしました。LINEに貼り付けられます。'}catch(e){$('copied').textContent='コピーできませんでした。'}});
 ['dq','fq'].forEach(id=>$(id).addEventListener('input',e=>{const k=id[0];F[k].q=e.target.value;filter(k)}));
 ['wt','st','days','old','red'].forEach(id=>$(id).addEventListener('input',calc));
-try{const s=JSON.parse(localStorage.getItem('kbk')||'null');if(s){st.sex=s.sex||'m';$('wt').value=s.wt||65;$('old').checked=!!s.old;$('red').checked=!!s.red;document.querySelectorAll('#sex button').forEach(y=>y.setAttribute('aria-pressed',y.dataset.v===st.sex))}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('kbk')||'null');if(s){st.sex=s.sex||'';$('wt').value=s.wt||'';$('old').checked=!!s.old;$('red').checked=!!s.red;document.querySelectorAll('#sex button').forEach(y=>y.setAttribute('aria-pressed',y.dataset.v===st.sex))}}catch(e){}
 render();
 }
 </script>
